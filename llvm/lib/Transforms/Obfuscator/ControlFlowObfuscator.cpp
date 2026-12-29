@@ -727,14 +727,15 @@ bool ControlFlowObfuscator::initOrigBlock(Function &F) {
   BlockVec.erase(BlockVec.begin());
   BasicBlock *Temp = &*(F.begin());
 
-  if (isa<BranchInst>(Temp->getTerminator())) {
-    BranchInst *BI = dyn_cast<BranchInst>(Temp->getTerminator());
-    if (BI->isConditional() && Temp->size() > 1) {
-      BasicBlock::iterator Iter = --Temp->end();
-      Iter--;
-      BasicBlock *SB = Temp->splitBasicBlock(Iter, "obfuscatorInit");
-      BlockVec.insert(BlockVec.begin(), SB);
-    }
+  Instruction *terminator = Temp->getTerminator();
+  if (terminator == nullptr || terminator->getNumSuccessors() == 0) {
+    return false;
+  }
+  if (terminator->getNumSuccessors() > 1) {
+    BasicBlock::iterator splitPos = Temp->end();
+    --splitPos;
+    BasicBlock *SB = Temp->splitBasicBlock(splitPos, "obfuscatorInit");
+    BlockVec.insert(BlockVec.begin(), SB);
   }
 
   // generate a disorder set
