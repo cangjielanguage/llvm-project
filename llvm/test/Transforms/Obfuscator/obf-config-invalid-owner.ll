@@ -4,11 +4,13 @@
 ; RUN: opt -passes=obf-data -obf-string -obf-config-file=%t/wildcard.cfg -disable-output < %t/input.ll
 ; RUN: opt -passes=obf-data -obf-string -obf-config-file=%t/nonmatching.cfg -disable-output < %t/input.ll
 ; RUN: opt -passes=obf-data -obf-string -obf-config-file=%t/whitespace.cfg -disable-output < %t/input.ll
+; RUN: not --crash opt -passes=obf-data -obf-string -obf-config-file=%t/indented.cfg -disable-output < %t/input.ll 2>&1 | FileCheck %s --check-prefix=EMPTY
 ; RUN: not --crash opt -passes=obf-data -obf-string -obf-config-file=%t/bad.cfg -disable-output < %t/input.ll 2>&1 | FileCheck %s --check-prefix=BAD
 ;
 ; The -obf shorthand and any wildcard owner pattern are accepted; unknown
 ; literal owner names are rejected.
 ;
+; EMPTY: Invalid obfuscator in config file:
 ; BAD: Invalid obfuscator in config file: bad
 
 ;--- alias.cfg
@@ -26,7 +28,8 @@ obf-layout? default.secret(Int64)
 ;--- whitespace.cfg
    # indented comment
 
-  obf-const default.helper(Int64) # indented rule
+;--- indented.cfg
+  obf-const default.helper(Int64)
 
 ;--- bad.cfg
 bad line here

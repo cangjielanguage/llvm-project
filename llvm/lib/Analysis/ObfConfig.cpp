@@ -636,7 +636,7 @@ void ObfConfig::loadConfig(const std::string &ConfigPath) {
       continue;
     }
 
-    Rule R = Rule::get(trimmed.str());
+    Rule R = Rule::get(NewLine);
     addRule(R);
   }
 
