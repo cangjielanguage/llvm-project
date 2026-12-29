@@ -509,6 +509,8 @@ OwnedPtr<AST::Type> CangjieASTBuiler::CreateAstType(AstTypeInfo info, Ptr<Decl> 
   CompilerType type = info.type;
   auto subname = GetSubNameWithoutPkgname(name, pkg);
   if (!subname.empty()) {
+    if (base_type_map.count(subname))
+      return CreateRefType(info, target, pkg, isGenericDeclFromTarget);
     return CreateAstType(AstTypeInfo(subname, type), target, pkg, isGenericDeclFromTarget);
   }
   if (IsFunctionType(ConstString(name))) {
