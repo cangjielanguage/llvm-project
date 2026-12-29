@@ -354,9 +354,9 @@ void ControlFlowObfuscator::sortBasicBlock(Function &F) {
       continue;
     }
     TmpBlockVec.push_back(Temp);
-    if (TmpBlockVec.size() <= 1) {
-      return;
-    }
+  }
+  if (TmpBlockVec.size() <= 1) {
+    return;
   }
   for (uint32_t Count = 0; Count < TmpBlockVec.size(); Count++) {
     int Temp = (getRandNum() % (TmpBlockVec.size() - 1)) + 1;
