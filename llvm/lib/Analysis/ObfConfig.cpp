@@ -567,6 +567,10 @@ bool Rule::parseOwner(const std::string &Str) {
     Owner = "*";
     return true;
   }
+  if (Str.find_first_of("*?") != std::string::npos) {
+    Owner = Str;
+    return true;
+  }
   static const char *const validOwners[] = {
       "obf-cf-bogus", "obf-cf-flatten", "obf-const", "obf-layout",
       "obf-string"};
@@ -627,11 +631,12 @@ void ObfConfig::loadConfig(const std::string &ConfigPath) {
       }
       NewLine += C;
     }
-    if (NewLine.size() == 0) {
+    StringRef trimmed = StringRef(NewLine).trim();
+    if (trimmed.empty()) {
       continue;
     }
 
-    Rule R = Rule::get(Line);
+    Rule R = Rule::get(trimmed.str());
     addRule(R);
   }
 
