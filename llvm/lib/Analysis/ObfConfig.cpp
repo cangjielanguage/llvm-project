@@ -563,10 +563,6 @@ bool Rule::parseOwner(const std::string &Str) {
   if (Str.empty()) {
     return false;
   }
-  if (Str == "-obf") {
-    Owner = "*";
-    return true;
-  }
   if (Str.find_first_of("*?") != std::string::npos) {
     Owner = Str;
     return true;

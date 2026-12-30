@@ -1,6 +1,6 @@
 ; RUN: split-file %s %t
 ; RUN: opt -passes=obf-data -obf-const=true -S < %t/input.ll | FileCheck %s --check-prefix=NO-CFG
-; RUN: opt -passes=obf-data -obf-const=true -obf-config-file=%t/alias.cfg -S < %t/input.ll | FileCheck %s --check-prefix=RULE
+; RUN: opt -passes=obf-data -obf-const=true -obf-config-file=%t/owner.cfg -S < %t/input.ll | FileCheck %s --check-prefix=RULE
 ; RUN: opt -passes=obf-data -obf-const=true -obf-config-file=%t/wildcard.cfg -S < %t/input.ll | FileCheck %s --check-prefix=RULE
 ; RUN: opt -passes=obf-data -obf-const=true -obf-config-file=%t/nonmatching.cfg -S < %t/input.ll | FileCheck %s --check-prefix=NO-CFG
 ;
@@ -19,8 +19,8 @@ entry:
   ret i64 123456789
 }
 
-;--- alias.cfg
--obf default.nested()
+;--- owner.cfg
+obf-const default.nested()
 
 ;--- wildcard.cfg
 obf-* default.nested()

@@ -1,5 +1,5 @@
 ; RUN: split-file %s %t
-; RUN: opt -passes=obf-data -obf-string -obf-config-file=%t/alias.cfg -disable-output < %t/input.ll
+; RUN: not --crash opt -passes=obf-data -obf-string -obf-config-file=%t/legacy.cfg -disable-output < %t/input.ll 2>&1 | FileCheck %s --check-prefix=LEGACY
 ; RUN: opt -passes=obf-data -obf-string -obf-config-file=%t/string.cfg -disable-output < %t/input.ll
 ; RUN: opt -passes=obf-data -obf-string -obf-config-file=%t/wildcard.cfg -disable-output < %t/input.ll
 ; RUN: opt -passes=obf-data -obf-string -obf-config-file=%t/nonmatching.cfg -disable-output < %t/input.ll
@@ -7,13 +7,14 @@
 ; RUN: not --crash opt -passes=obf-data -obf-string -obf-config-file=%t/indented.cfg -disable-output < %t/input.ll 2>&1 | FileCheck %s --check-prefix=EMPTY
 ; RUN: not --crash opt -passes=obf-data -obf-string -obf-config-file=%t/bad.cfg -disable-output < %t/input.ll 2>&1 | FileCheck %s --check-prefix=BAD
 ;
-; The -obf shorthand and any wildcard owner pattern are accepted; unknown
-; literal owner names are rejected.
+; Any wildcard owner pattern is accepted; unknown literal owner names,
+; including the legacy -obf spelling, are rejected.
 ;
 ; EMPTY: Invalid obfuscator in config file:
+; LEGACY: Invalid obfuscator in config file: -obf
 ; BAD: Invalid obfuscator in config file: bad
 
-;--- alias.cfg
+;--- legacy.cfg
 -obf default.secret(Int64)
 
 ;--- string.cfg
