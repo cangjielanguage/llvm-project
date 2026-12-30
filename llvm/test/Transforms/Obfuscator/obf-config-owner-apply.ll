@@ -26,4 +26,4 @@ obf-const default.nested()
 obf-* default.nested()
 
 ;--- nonmatching.cfg
-obf-layout? default.nested()
+obf-cf-* default.nested()

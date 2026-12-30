@@ -563,10 +563,6 @@ bool Rule::parseOwner(const std::string &Str) {
   if (Str.empty()) {
     return false;
   }
-  if (Str.find_first_of("*?") != std::string::npos) {
-    Owner = Str;
-    return true;
-  }
   static const char *const validOwners[] = {
       "obf-cf-bogus", "obf-cf-flatten", "obf-const", "obf-layout",
       "obf-string"};
