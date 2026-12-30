@@ -748,7 +748,11 @@ bool ControlFlowObfuscator::initOrigBlock(Function &F) {
   swapBlockSet(BlockSet);
 
   for (uint32_t Index = 0; Index < BlockVec.size(); Index++) {
-    if (BlockVec[Index]->getTerminator()->getNumSuccessors() > TWO_SUCC || skipBlock())
+    unsigned SuccNum = BlockVec[Index]->getTerminator()->getNumSuccessors();
+    if (SuccNum > TWO_SUCC ||
+        (SuccNum == TWO_SUCC &&
+         !isa<BranchInst>(BlockVec[Index]->getTerminator())) ||
+        skipBlock())
       BlockFlagVec.push_back(0);
     else
       BlockFlagVec.push_back(1);

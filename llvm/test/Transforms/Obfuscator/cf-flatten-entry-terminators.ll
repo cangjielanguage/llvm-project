@@ -2,12 +2,16 @@
 ; RUN: opt -passes=verify -disable-output < %t
 ; RUN: FileCheck %s --check-prefix=SW < %t
 ; RUN: FileCheck %s --check-prefix=BR < %t
+; RUN: FileCheck %s --check-prefix=SW2 < %t
 ;
 ; The entry block may terminate in a switch or in a branch that is the only
 ; instruction of the block. Flattening must preserve the original control flow.
 
 ; SW: switch i64 %x, label %default [
 ; BR: zext i1 %cond to i32
+; SW2-LABEL: define i64 @sw2(i64 %v)
+; SW2: switch i64 %v, label %dflt [
+; SW2: i64 1, label %one
 
 define i64 @sw(i64 %x) {
 entry:
@@ -49,4 +53,26 @@ f:
 f2:
   %b2 = add i64 %b, 2
   ret i64 %b2
+}
+
+define i64 @sw2(i64 %v) {
+entry:
+  switch i64 %v, label %dflt [
+    i64 1, label %one
+  ]
+dflt:
+  %d = add i64 %v, 1
+  br label %d2
+d2:
+  %d2v = add i64 %d, 1
+  br label %d3
+d3:
+  %d3v = add i64 %d2v, 1
+  ret i64 %d3v
+one:
+  %a = add i64 %v, 2
+  br label %one2
+one2:
+  %a2 = add i64 %a, 2
+  ret i64 %a2
 }
