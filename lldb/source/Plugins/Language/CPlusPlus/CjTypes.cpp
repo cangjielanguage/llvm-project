@@ -773,18 +773,20 @@ public:
   int64_t epoch;
   int64_t offset;
   int64_t START_AD_YEAR = 1;
-  int64_t MIN_YEAR = -999999999;
-  int64_t MAX_YEAR = 999999999;
-  int64_t SECS_PER_DAY = 86400;
+  static constexpr int64_t MIN_YEAR = -999999999;
+  static constexpr int64_t MAX_YEAR = 999999999;
+  static constexpr int64_t SECS_PER_DAY = 86400;
   int64_t DAYS_PER_400YEARS = 146097;
   int64_t DAYS_PER_100YEARS = 36524;
   int64_t DAYS_PER_4YEARS = 1461;
   int64_t DAYS_OF_NORMAL_YEAR = 365;
   int64_t SECS_PER_HOUR = 3600;
   int64_t SECS_PER_MINUTE = 60;
-  int64_t MAX_DAY_AD1 = (MAX_YEAR - 1) * 365 + (MAX_YEAR - 1) / 4 - (MAX_YEAR - 1) / 100 + (MAX_YEAR - 1) / 400 + 365;
-  int64_t MIN_DAY_AD1 = -(MAX_DAY_AD1 + 366);
-  int64_t SECS_OF_MIN_TO_AD1 = MIN_DAY_AD1 * SECS_PER_DAY;
+  static constexpr int64_t MAX_DAY_AD1 = (MAX_YEAR - 1) * 365 + (MAX_YEAR - 1) / 4 -
+                                         (MAX_YEAR - 1) / 100 + (MAX_YEAR - 1) / 400 + 365;
+  static constexpr int64_t MIN_DAY_AD1 = -(MAX_DAY_AD1 + 366);
+  static constexpr int64_t SECS_OF_MIN_TO_AD1 = MIN_DAY_AD1 * SECS_PER_DAY;
+  static constexpr int64_t SECS_OF_MAX_TO_AD1 = MAX_DAY_AD1 * SECS_PER_DAY;
   std::vector<int64_t>  DAYS_BEFORE = {
       0,
       31, // January, 31 days
@@ -840,6 +842,8 @@ private:
     return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0); // 4 year, 100 year, 400 year
   }
   std::tuple<MONTH, int64_t> GetDate(int64_t year, int64_t sec) {
+    if (sec < 0 || sec >= (DAYS_OF_NORMAL_YEAR + IsLeapYear(year)) * SECS_PER_DAY)
+      return {MONTH::Invaild, 0};
     int64_t days = int64_t(sec) / SECS_PER_DAY;
     if (IsLeapYear(year)) {
         if (days == DAYS_BEFORE[2]) { // Month 2
@@ -932,7 +936,10 @@ bool lldb_private::formatters::DateTimeSummaryProvider(
   if (!sec) {
     return false;
   }
-  int64_t secVal = sec->GetValueAsSigned(INT64_MAX);
+  bool success = false;
+  const int64_t secVal = sec->GetValueAsSigned(0, &success);
+  if (!success)
+    return false;
   lldb::ValueObjectSP timeZone = raw->GetChildMemberWithName(ConstString("tz"), true);
   if (!timeZone) {
     return false;
@@ -941,17 +948,16 @@ bool lldb_private::formatters::DateTimeSummaryProvider(
   if (!zoneId) {
     return false;
   }
-  CangjieDateTime date = CangjieDateTime(secVal, 0);
-  if (date.Year() > 999 || date.Year() < -999) { // 999, -999 year
-    stream.Printf("%d-%02d-%02dT%02d:%02d:%02dZ", date.Year(),
-                  date.Month(), date.DayOfMonth(), date.Hour(), date.Minute(), date.Second());
-  } else if (date.Year() < 0) {
-    stream.Printf("%05d-%02d-%02dT%02d:%02d:%02dZ", date.Year(),
-                  date.Month(), date.DayOfMonth(), date.Hour(), date.Minute(), date.Second());
-  } else {
-    stream.Printf("%04d-%02d-%02dT%02d:%02d:%02dZ", date.Year(),
-                  date.Month(), date.DayOfMonth(), date.Hour(), date.Minute(), date.Second());
+  // A valid local DateTime can fall outside the range of DateTime.inUTC().
+  if (secVal < CangjieDateTime::SECS_OF_MIN_TO_AD1 ||
+      secVal >= CangjieDateTime::SECS_OF_MAX_TO_AD1) {
+    stream.PutCString("<DateTime out of UTC range>");
+    return true;
   }
+  CangjieDateTime date(secVal, 0);
+  stream.Format("{0:D4}-{1:D2}-{2:D2}T{3:D2}:{4:D2}:{5:D2}Z",
+                date.Year(), static_cast<int>(date.Month()),
+                date.DayOfMonth(), date.Hour(), date.Minute(), date.Second());
   return true;
 }
 
