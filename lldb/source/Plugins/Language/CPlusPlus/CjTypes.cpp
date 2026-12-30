@@ -9,7 +9,6 @@
 //===----------------------------------------------------------------------===//
 
 #include "CjTypes.h"
-#include <cinttypes>
 #include <tuple>
 #include "lldb/DataFormatters/StringPrinter.h"
 #include "lldb/DataFormatters/FormattersHelpers.h"
@@ -956,10 +955,8 @@ bool lldb_private::formatters::DateTimeSummaryProvider(
     return true;
   }
   CangjieDateTime date(secVal, 0);
-  const int64_t year = date.Year();
-  stream.Printf("%0*" PRId64 "-%02d-%02" PRId64 "T%02" PRId64 ":%02" PRId64
-                ":%02" PRId64 "Z",
-                year < 0 ? 5 : 4, year, static_cast<int>(date.Month()),
+  stream.Format("{0:D4}-{1:D2}-{2:D2}T{3:D2}:{4:D2}:{5:D2}Z",
+                date.Year(), static_cast<int>(date.Month()),
                 date.DayOfMonth(), date.Hour(), date.Minute(), date.Second());
   return true;
 }
