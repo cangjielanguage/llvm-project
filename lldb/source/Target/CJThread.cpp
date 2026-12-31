@@ -288,7 +288,7 @@ std::vector<CJThreadInfoOverview> CollectAllCJThreads(Process &process,
 
     if (!ReadMemoryChecked(
             process, cjthread_addr + offsets.offset_of_CJThread_dot_name,
-            &overview.name, 32, status))
+            overview.name, CJThreadInfoOverview::kTargetNameSize, status))
       break;
 
     // CJThread::thread
