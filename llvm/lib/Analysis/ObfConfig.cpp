@@ -560,8 +560,19 @@ CJSymbol::~CJSymbol() {
 }
 
 bool Rule::parseOwner(const std::string &Str) {
-  Owner = Str;
-  return true;
+  if (Str.empty()) {
+    return false;
+  }
+  static const char *const validOwners[] = {
+      "obf-cf-bogus", "obf-cf-flatten", "obf-const", "obf-layout",
+      "obf-string"};
+  for (const char *validOwner : validOwners) {
+    if (Matcher::isObfFuncMatch(Str, validOwner)) {
+      Owner = Str;
+      return true;
+    }
+  }
+  return false;
 }
 
 Rule::Rule(std::string Owner, CJSymbol CJSym) {
@@ -612,11 +623,12 @@ void ObfConfig::loadConfig(const std::string &ConfigPath) {
       }
       NewLine += C;
     }
-    if (NewLine.size() == 0) {
+    StringRef trimmed = StringRef(NewLine).trim();
+    if (trimmed.empty()) {
       continue;
     }
 
-    Rule R = Rule::get(Line);
+    Rule R = Rule::get(NewLine);
     addRule(R);
   }
 

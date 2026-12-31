@@ -354,9 +354,9 @@ void ControlFlowObfuscator::sortBasicBlock(Function &F) {
       continue;
     }
     TmpBlockVec.push_back(Temp);
-    if (TmpBlockVec.size() <= 1) {
-      return;
-    }
+  }
+  if (TmpBlockVec.size() <= 1) {
+    return;
   }
   for (uint32_t Count = 0; Count < TmpBlockVec.size(); Count++) {
     int Temp = (getRandNum() % (TmpBlockVec.size() - 1)) + 1;
@@ -727,14 +727,15 @@ bool ControlFlowObfuscator::initOrigBlock(Function &F) {
   BlockVec.erase(BlockVec.begin());
   BasicBlock *Temp = &*(F.begin());
 
-  if (isa<BranchInst>(Temp->getTerminator())) {
-    BranchInst *BI = dyn_cast<BranchInst>(Temp->getTerminator());
-    if (BI->isConditional() && Temp->size() > 1) {
-      BasicBlock::iterator Iter = --Temp->end();
-      Iter--;
-      BasicBlock *SB = Temp->splitBasicBlock(Iter, "obfuscatorInit");
-      BlockVec.insert(BlockVec.begin(), SB);
-    }
+  Instruction *terminator = Temp->getTerminator();
+  if (terminator == nullptr || terminator->getNumSuccessors() == 0) {
+    return false;
+  }
+  if (terminator->getNumSuccessors() > 1) {
+    BasicBlock::iterator splitPos = Temp->end();
+    --splitPos;
+    BasicBlock *SB = Temp->splitBasicBlock(splitPos, "obfuscatorInit");
+    BlockVec.insert(BlockVec.begin(), SB);
   }
 
   // generate a disorder set
@@ -747,7 +748,11 @@ bool ControlFlowObfuscator::initOrigBlock(Function &F) {
   swapBlockSet(BlockSet);
 
   for (uint32_t Index = 0; Index < BlockVec.size(); Index++) {
-    if (BlockVec[Index]->getTerminator()->getNumSuccessors() > TWO_SUCC || skipBlock())
+    unsigned SuccNum = BlockVec[Index]->getTerminator()->getNumSuccessors();
+    if (SuccNum > TWO_SUCC ||
+        (SuccNum == TWO_SUCC &&
+         !isa<BranchInst>(BlockVec[Index]->getTerminator())) ||
+        skipBlock())
       BlockFlagVec.push_back(0);
     else
       BlockFlagVec.push_back(1);
