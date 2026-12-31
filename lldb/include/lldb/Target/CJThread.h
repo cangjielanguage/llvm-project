@@ -39,8 +39,11 @@ inline llvm::StringRef FormatCJThreadState(CJThreadState state) {
 }
 
 struct CJThreadInfoOverview {
+  static constexpr size_t kTargetNameSize = 32;
+
   uint64_t id;
-  char name[32];
+  // The runtime may use all 32 bytes. Reserve a terminator for GetName().
+  char name[kTargetNameSize + 1] = {};
   uint64_t tid;
   CJThreadState state;
   lldb::addr_t thread_ptr;
